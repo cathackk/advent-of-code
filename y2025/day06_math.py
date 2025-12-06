@@ -101,7 +101,7 @@ def part_2(problems: Iterable[Problem]) -> int:
         ...     *   +   *   +
         ... ''')
 
-    Reading the problems right-to-left one column at a time, the problems are now quite different:
+    Reading the problems one column at a time, the problems are now quite different:
 
         >>> results = [solve(p, transposed=True, print_formula=True) for p in example]
         1 * 24 * 356 = 8544
