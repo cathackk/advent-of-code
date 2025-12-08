@@ -752,7 +752,6 @@ def sorted_dict(items: dict[K, V] | Iterable[tuple[K ,V]]) -> dict[K, V]:
 
 def sorted_counter(
     items: Iterable[T],
-    key: Callable[[T], Any] = None,
     reverse: bool = False,
 ) -> dict[T, int]:
     """
@@ -767,7 +766,7 @@ def sorted_counter(
         >>> sorted_counter([])
         {}
     """
-    return dict(sorted(Counter(items).items(), key=key, reverse=reverse))
+    return dict(sorted(Counter(items).items(), reverse=reverse))
 
 
 def first_key_dict(items: Iterable[tuple[K, V]]) -> dict[K, V]:
