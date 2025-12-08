@@ -1,6 +1,7 @@
 import itertools
 from collections import Counter
 from collections.abc import Sized
+from itertools import combinations
 from typing import Any, Callable, Generator, Iterable, Iterator, TypeVar
 
 from common.utils import some
@@ -199,6 +200,23 @@ def dgroupby_pairs_set(items: Iterable[tuple[K, V]]) -> dict[K, set[V]]:
         if item_key not in d:
             d[item_key] = set()
         d[item_key].add(item_value)
+
+    return d
+
+
+def counts_total(counts: Iterable[tuple[K, int]]) -> dict[K, int]:
+    """
+    Returns sum of all key-count items.
+
+        >>> counts_total([('a', 3), ('b', 4), ('a', 2), ('c', 8), ('b', 1)])
+        {'a': 5, 'b': 5, 'c': 8}
+    """
+    d: dict[K, int] = {}
+
+    for key, count in counts:
+        if key not in d:
+            d[key] = 0
+        d[key] += count
 
     return d
 
@@ -541,8 +559,22 @@ def maxi(values: Iterable[T], key: Callable[[T], V] = None) -> tuple[T, int]:
         raise ValueError("maxi() arg is an empty sequence")
 
 
+def pairs(items: Iterable[T]) -> Iterable[tuple[T, T]]:
+    """
+    Shortcut for combinations(items, 2):
+
+        >>> list(pairs('ABCD'))
+        [('A', 'B'), ('A', 'C'), ('A', 'D'), ('B', 'C'), ('B', 'D'), ('C', 'D')]
+        >>> list(pairs([]))
+        []
+    """
+    return combinations(items, 2)
+
+
 def picking(items: Iterable[T]) -> Iterable[tuple[T, list[T]]]:
     """
+    TODO: add description
+
         >>> list(picking('ABC'))
         [('A', ['B', 'C']), ('B', ['A', 'C']), ('C', ['A', 'B'])]
         >>> list(picking(range(1, 6)))  # doctest: +NORMALIZE_WHITESPACE
@@ -679,18 +711,24 @@ def sorted_dict(items: dict[K, V] | Iterable[tuple[K ,V]]) -> dict[K, V]:
     return dict(sorted((k, v) for k, v in items_iterable))
 
 
-def sorted_counter(items: Iterable[T]) -> dict[T, int]:
+def sorted_counter(
+    items: Iterable[T],
+    key: Callable[[T], Any] = None,
+    reverse: bool = False,
+) -> dict[T, int]:
     """
-    Counter results with sorted by key:
+    Counter with results sorted by key:
 
         >>> sorted_counter('ccaabccdda')
         {'a': 3, 'b': 1, 'c': 4, 'd': 2}
         >>> sorted_counter([200, 300, 100, 200])
         {100: 1, 200: 2, 300: 1}
+        >>> sorted_counter([1, 1, 1, 3, 1, 1, 2, 3], reverse=True)
+        {3: 2, 2: 1, 1: 5}
         >>> sorted_counter([])
         {}
     """
-    return dict(sorted(Counter(items).items()))
+    return dict(sorted(Counter(items).items(), key=key, reverse=reverse))
 
 
 def first_key_dict(items: Iterable[tuple[K, V]]) -> dict[K, V]:
