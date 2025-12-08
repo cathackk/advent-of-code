@@ -16,6 +16,8 @@ NotSet = object()
 
 def first(items: Iterable[T], default: T = NotSet) -> T:  # type: ignore
     """
+    TODO: add description
+
         >>> first(x for x in range(40, 100) if x % 13 == 9)
         48
         >>> first("hello!")
@@ -37,6 +39,8 @@ def first(items: Iterable[T], default: T = NotSet) -> T:  # type: ignore
 
 def last(items: Iterable[T], default: T = NotSet) -> T:  # type: ignore
     """
+    TODO: add description
+
         >>> last(x for x in range(100) if x % 3 == x % 5)
         92
         >>> last("hello!")
@@ -59,11 +63,14 @@ def last(items: Iterable[T], default: T = NotSet) -> T:  # type: ignore
 
 
 def maybe_next(it: Iterator[T]) -> T | None:
+    # TODO: add description and doctests
     return next(it, None)
 
 
 def nth(items: Iterable[T], index: int) -> T:
     """
+    TODO: add description
+
         >>> def g():
         ...     return (x for x in range(100) if x % 7 == 3)
         >>> nth(g(), 0)
@@ -143,6 +150,7 @@ def single_value(items: Iterable[T]) -> T:
 
 
 def exhaust(gen: Generator[Any, Any, T]) -> T:
+    # TODO: add description and doctests
     try:
         while True:
             next(gen)
@@ -155,6 +163,7 @@ def dgroupby(
         key: Callable[[T], K],
         value: Callable[[T], V]
 ) -> dict[K, list[V]]:
+    # TODO: add description and doctests
     d: dict[K, list[V]] = {}
 
     for item in items:
@@ -171,6 +180,7 @@ def dgroupby_set(
         key: Callable[[T], K],
         value: Callable[[T], V]
 ) -> dict[K, set[V]]:
+    # TODO: add description and doctests
     d: dict[K, set[V]] = {}
 
     for item in items:
@@ -183,6 +193,7 @@ def dgroupby_set(
 
 
 def dgroupby_pairs(items: Iterable[tuple[K, V]]) -> dict[K, list[V]]:
+    # TODO: add description and doctests
     d: dict[K, list[V]] = {}
 
     for item_key, item_value in items:
@@ -194,6 +205,7 @@ def dgroupby_pairs(items: Iterable[tuple[K, V]]) -> dict[K, list[V]]:
 
 
 def dgroupby_pairs_set(items: Iterable[tuple[K, V]]) -> dict[K, set[V]]:
+    # TODO: add description and doctests
     d: dict[K, set[V]] = {}
 
     for item_key, item_value in items:
@@ -250,6 +262,8 @@ def ilen(items: Iterable) -> int:
 
 def ifind(values: Iterable[T], sub: Iterable[T]) -> int:
     """
+    TODO: add description
+
         >>> ifind([1, 1, 1, 1, 2, 1, 1, 2, 3, 1, 1, 2, 1, 2, 3], (1, 2, 3))
         6
         >>> ifind((0, 5, 3, 5, 4, 2, 1, 8), [5, 4])
@@ -278,6 +292,8 @@ def ifind(values: Iterable[T], sub: Iterable[T]) -> int:
 
 def zip1(items: Iterable[T], wrap: bool = False) -> Iterable[tuple[T, T]]:
     """
+    TODO: add description
+
         >>> list(zip1([1, 2, 3, 4]))
         [(1, 2), (2, 3), (3, 4)]
         >>> list(zip1([1, 2, 3, 4], wrap=True))
@@ -303,10 +319,12 @@ def zip1(items: Iterable[T], wrap: bool = False) -> Iterable[tuple[T, T]]:
 
 def diffs(numbers: Iterable[int], wrap: bool = False) -> Iterable[int]:
     """
-    >>> list(diffs(x*x for x in range(6)))
-    [1, 3, 5, 7, 9]
-    >>> list(diffs([1, 3, 10, 14, 13, 13, 0], wrap=True))
-    [2, 7, 4, -1, 0, -13, 1]
+    TODO: add description
+
+        >>> list(diffs(x*x for x in range(6)))
+        [1, 3, 5, 7, 9]
+        >>> list(diffs([1, 3, 10, 14, 13, 13, 0], wrap=True))
+        [2, 7, 4, -1, 0, -13, 1]
     """
 
     for a, b in zip1(numbers, wrap=wrap):
@@ -315,6 +333,8 @@ def diffs(numbers: Iterable[int], wrap: bool = False) -> Iterable[int]:
 
 def slidingw(items: Iterable[T], size: int, wrap: bool = False) -> Iterable[tuple[T, ...]]:
     """
+    TODO: add description
+
         >>> list(slidingw([1, 2, 3, 4], 2))
         [(1, 2), (2, 3), (3, 4)]
         >>> list(slidingw([1, 2, 3, 4, 5], 3))
@@ -382,6 +402,8 @@ def chunks(
 
 def minmax(values: Iterable[T], key: Callable[[T], K] = None) -> tuple[T, T]:
     """
+    TODO: add description
+
         >>> minmax([1, 4, 8, 10, 4, -4, 15, -2])
         (-4, 15)
         >>> minmax(["cat", "dog", "antelope"])
@@ -417,6 +439,8 @@ def minmax(values: Iterable[T], key: Callable[[T], K] = None) -> tuple[T, T]:
 
 def maxk(values: Iterable[T], key: Callable[[T], V]) -> tuple[T, V]:
     """
+    TODO: add description
+
         >>> maxk(["dog", "cat", "monkey"], key=len)
         ('monkey', 6)
         >>> maxk([1, 5, 10, 20], key=str)
@@ -444,6 +468,8 @@ def maxk(values: Iterable[T], key: Callable[[T], V]) -> tuple[T, V]:
 
 def mink(values: Iterable[T], key: Callable[[T], V]) -> tuple[T, V]:
     """
+    TODO: add description
+
         >>> mink(["dog", "zebra", "monkey"], key=len)
         ('dog', 3)
         >>> mink([5, 6, 8, 10, 12], key=str)
@@ -471,6 +497,8 @@ def mink(values: Iterable[T], key: Callable[[T], V]) -> tuple[T, V]:
 
 def min_all(values: Iterable[T], key: Callable[[T], V] = None) -> list[T]:
     """
+    TODO: add description
+
         >>> min_all([1, 2, 3, 1, 2, 3, 1, 2, 3])
         [1, 1, 1]
         >>> min_all(["dog", "cat", "monkey", "antelope", "snake", "ant"], key=len)
@@ -505,6 +533,8 @@ def min_all(values: Iterable[T], key: Callable[[T], V] = None) -> list[T]:
 
 def max_all(values: Iterable[T], key: Callable[[T], V] = None) -> list[T]:
     """
+    TODO: add description
+
         >>> max_all([1, 2, 3, 1, 2, 3, 1, 2, 3])
         [3, 3, 3]
         >>> max_all(["dog", "cat", "monkey", "donkey", "snake", "ant"], key=len)
@@ -537,6 +567,8 @@ def max_all(values: Iterable[T], key: Callable[[T], V] = None) -> list[T]:
 
 def maxi(values: Iterable[T], key: Callable[[T], V] = None) -> tuple[T, int]:
     """
+    TODO: add description
+
         >>> maxi(["dog", "llama", "monkey", "cat"], key=len)
         ('monkey', 2)
         >>> maxi([74, 92, 23, 48, 92, 40])
@@ -609,6 +641,8 @@ def omitting(items: Iterable[T]) -> Iterable[list[T]]:
 
 def following(items: Iterable[T]) -> Iterable[tuple[T, list[T]]]:
     """
+    TODO: add description
+
         >>> list(following('ABC'))
         [('A', ['B', 'C']), ('B', ['C']), ('C', [])]
         >>> list(following(range(1, 6)))
@@ -625,6 +659,8 @@ def following(items: Iterable[T]) -> Iterable[tuple[T, list[T]]]:
 
 def powerset(items: Iterable[T]) -> Iterable[tuple[T, ...]]:
     """
+    TODO: add description
+
         >>> list(powerset([1, 2, 3]))
         [(), (1,), (2,), (3,), (1, 2), (1, 3), (2, 3), (1, 2, 3)]
     """
@@ -637,6 +673,8 @@ def powerset(items: Iterable[T]) -> Iterable[tuple[T, ...]]:
 
 def first_repeat(values: Iterable[T]) -> T | None:
     """
+    TODO: add description
+
         >>> first_repeat([1, 3, 5, 4, 6, 2, 3, 7])
         3
         >>> first_repeat('mississippi')
@@ -657,6 +695,7 @@ def first_repeat(values: Iterable[T]) -> T | None:
 
 def detect_cycle(initial: T, function: Callable[[T], T]) -> tuple[list[T], list[T]]:
     """
+    TODO: add description
     TODO: parameter for longer cycle section
     TODO: utilize in puzzles
 
