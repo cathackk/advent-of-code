@@ -30,6 +30,8 @@ My solutions for [Advent of Code](https://adventofcode.com/) events.
 - ([aoc](https://adventofcode.com/2025/day/6)) Day 6: [Trash Compactor](y2025/day06_math.py)
 - ([aoc](https://adventofcode.com/2025/day/7)) Day 7: [Laboratories](y2025/day07_beam.py)
 - ([aoc](https://adventofcode.com/2025/day/8)) Day 8: [Playground](y2025/day08_circuits.py)
+- ([aoc](https://adventofcode.com/2025/day/9)) Day 9: [Movie Theater](y2025/day09_area.py)
+- ([aoc](https://adventofcode.com/2025/day/10)) Day 10: [Factory](y2025/day10_factory.py)
 - ...
 
 

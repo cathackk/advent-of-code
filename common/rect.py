@@ -143,10 +143,10 @@ class Rect:
     def __contains__(self, item) -> bool:
         if isinstance(item, Rect):
             return (
-                item.left_x in self.range_x()
-                and item.right_x in self.range_x()
-                and item.top_y in self.range_y()
-                and item.bottom_y in self.range_y()
+                self.left_x <= item.left_x
+                and item.right_x <= self.right_x
+                and self.top_y <= item.top_y
+                and item.bottom_y <= self.bottom_y
             )
         else:
             x, y = item

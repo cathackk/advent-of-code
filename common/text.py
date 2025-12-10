@@ -162,3 +162,41 @@ def abc_rot(letter: str, diff: int) -> str:
         raise ValueError(letter)
 
     return chr((ord(letter) - ord(first_letter) + diff) % 26 + ord(first_letter))
+
+
+def strip_fixes(text: str, prefix: str, suffix: str) -> str:
+    """
+    Removes given `prefix` and `suffix` from `text`:
+
+        >>> strip_fixes('(hello)', '(', ')')
+        'hello'
+        >>> strip_fixes('<--((LOVE))--<<', '<--((', '))--<<')
+        'LOVE'
+
+    Raises `ValueError` if they are not present:
+
+        >>> strip_fixes('welcome)', '(', ')')
+        Traceback (most recent call last):
+        ...
+        ValueError: prefix '(' not found in 'welcome)'
+        >>> strip_fixes('[eh', '[', ']')
+        Traceback (most recent call last):
+        ...
+        ValueError: suffix ']' not found in '[eh'
+        >>> strip_fixes('<-((LOVE))-<<', '<--((', '))--<<')
+        Traceback (most recent call last):
+        ...
+        ValueError: neither prefix '<--((' or suffix '))--<<' found in '<-((LOVE))-<<'
+    """
+
+    prefix_found = text.startswith(prefix)
+    suffix_found = text.endswith(suffix)
+
+    if not prefix_found and not suffix_found:
+        raise ValueError(f"neither prefix {prefix!r} or suffix {suffix!r} found in {text!r}")
+    if not prefix_found:
+        raise ValueError(f"prefix {prefix!r} not found in {text!r}")
+    if not suffix_found:
+        raise ValueError(f"suffix {suffix!r} not found in {text!r}")
+
+    return text[len(prefix):-len(suffix)]
