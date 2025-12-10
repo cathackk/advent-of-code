@@ -2,7 +2,7 @@ import itertools
 from collections import Counter
 from collections.abc import Sized
 from itertools import combinations
-from typing import Any, Callable, Generator, Iterable, Iterator, TypeVar
+from typing import Any, Callable, Generator, Iterable, Iterator, TypeVar, SupportsIndex, Mapping
 
 from common.utils import some
 
@@ -16,7 +16,9 @@ NotSet = object()
 
 def first(items: Iterable[T], default: T = NotSet) -> T:  # type: ignore
     """
-    TODO: add description
+    Returns the first element of an iterable, or `default` if the iterable is empty.
+
+    If no default value is provided and the iterable is empty, raises `ValueError`.
 
         >>> first(x for x in range(40, 100) if x % 13 == 9)
         48
@@ -39,7 +41,9 @@ def first(items: Iterable[T], default: T = NotSet) -> T:  # type: ignore
 
 def last(items: Iterable[T], default: T = NotSet) -> T:  # type: ignore
     """
-    TODO: add description
+    Returns the last element of an iterable, or `default` if the iterable is empty.
+
+    If no default value is provided and the iterable is empty, raises `ValueError`.
 
         >>> last(x for x in range(100) if x % 3 == x % 5)
         92
@@ -63,23 +67,35 @@ def last(items: Iterable[T], default: T = NotSet) -> T:  # type: ignore
 
 
 def maybe_next(it: Iterator[T]) -> T | None:
-    # TODO: add description and doctests
+    """
+    Returns the next item from the iterator, or `None` if the iterator is exhausted.
+
+    Shortcut for `next(it, None)`.
+
+        >>> maybe_next(x for x in range(10, 20) if x % 7 == 0)
+        14
+        >>> maybe_next(x for x in range(16, 20) if x % 7 == 1) is None
+        True
+    """
     return next(it, None)
 
 
 def nth(items: Iterable[T], index: int) -> T:
     """
-    TODO: add description
+    Returns the `index`-th element of an iterable, starting from 0.
 
-        >>> def g():
+    Supports "indexing" of generic iterables that don't support indexing directly, e.g., generators:
+
+        >>> def gen():
         ...     return (x for x in range(100) if x % 7 == 3)
-        >>> nth(g(), 0)
+
+        >>> nth(gen(), 0)
         3
-        >>> nth(g(), 2)
+        >>> nth(gen(), 2)
         17
-        >>> nth(g(), 13)
+        >>> nth(gen(), 13)
         94
-        >>> nth(g(), 14)
+        >>> nth(gen(), 14)
         Traceback (most recent call last):
         ...
         IndexError: 14
@@ -150,7 +166,18 @@ def single_value(items: Iterable[T]) -> T:
 
 
 def exhaust(gen: Generator[Any, Any, T]) -> T:
-    # TODO: add description and doctests
+    """
+    Returns the final value returned by the generator.
+
+        >>> def sample_gen():
+        ...     yield 100
+        ...     yield 200
+        ...     yield 300
+        ...     return {'yielded': 3, 'total': 600}  # metadata
+
+        >>> exhaust(sample_gen())
+        {'yielded': 3, 'total': 600}
+    """
     try:
         while True:
             next(gen)
@@ -159,11 +186,24 @@ def exhaust(gen: Generator[Any, Any, T]) -> T:
 
 
 def dgroupby(
-        items: Iterable[T],
-        key: Callable[[T], K],
-        value: Callable[[T], V]
+    items: Iterable[T],
+    key: Callable[[T], K],
+    value: Callable[[T], V] = lambda x: x,
 ) -> dict[K, list[V]]:
-    # TODO: add description and doctests
+    """
+    Groups `items` by `key` and returns their `value`s in a mapping of key to values-list.
+
+        >>> sequences = [
+        ...     (1, 2, 3, 4),
+        ...     (10, 20, 30),
+        ...     (100, 200, 300, 400),
+        ...     (1000, 2000, 3000),
+        ... ]
+        >>> dgroupby(sequences, key=len, value=sum)
+        {4: [10, 1000], 3: [60, 6000]}
+        >>> dgroupby(["dog", "cat", "donkey", "cheetah"], key=lambda w: w[0])
+        {'d': ['dog', 'donkey'], 'c': ['cat', 'cheetah']}
+    """
     d: dict[K, list[V]] = {}
 
     for item in items:
@@ -176,11 +216,19 @@ def dgroupby(
 
 
 def dgroupby_set(
-        items: Iterable[T],
-        key: Callable[[T], K],
-        value: Callable[[T], V]
+    items: Iterable[T],
+    key: Callable[[T], K],
+    value: Callable[[T], V] = lambda x: x,
 ) -> dict[K, set[V]]:
-    # TODO: add description and doctests
+    """
+    Groups `items` by `key` and returns their `value`s in a mapping of key key to values-set.
+
+        >>> sentences = "hello how are you doing today", "today i am doing great"
+        >>> words = [word for sen in sentences for word in sen.split()]
+        >>> ds = dgroupby_set(words, key=len)
+        >>> {key: sorted(set_) for key, set_ in ds.items()}
+        {5: ['doing', 'great', 'hello', 'today'], 3: ['are', 'how', 'you'], 1: ['i'], 2: ['am']}
+    """
     d: dict[K, set[V]] = {}
 
     for item in items:
@@ -193,7 +241,23 @@ def dgroupby_set(
 
 
 def dgroupby_pairs(items: Iterable[tuple[K, V]]) -> dict[K, list[V]]:
-    # TODO: add description and doctests
+    """
+    Groups `items`, iterable of key-value pairs, by their key and returns their values in a mapping
+    of key to values-list.
+
+        >>> data = [
+        ...     ('animal', 'dog'),
+        ...     ('animal', 'cat'),
+        ...     ('flower', 'rose'),
+        ...     ('animal', 'monkey'),
+        ...     ('flower', 'tulip'),
+        ... ]
+        >>> dgroupby_pairs(data)
+        {'animal': ['dog', 'cat', 'monkey'], 'flower': ['rose', 'tulip']}
+
+        >>> dgroupby_pairs((num % 3, num) for num in range(10, 20))
+        {1: [10, 13, 16, 19], 2: [11, 14, 17], 0: [12, 15, 18]}
+    """
     d: dict[K, list[V]] = {}
 
     for item_key, item_value in items:
@@ -205,7 +269,10 @@ def dgroupby_pairs(items: Iterable[tuple[K, V]]) -> dict[K, list[V]]:
 
 
 def dgroupby_pairs_set(items: Iterable[tuple[K, V]]) -> dict[K, set[V]]:
-    # TODO: add description and doctests
+    """
+    Groups `items`, iterable of key-value pairs, by their key and returns their values in a mapping
+    of key to values-set.
+    """
     d: dict[K, set[V]] = {}
 
     for item_key, item_value in items:
@@ -262,7 +329,8 @@ def ilen(items: Iterable) -> int:
 
 def ifind(values: Iterable[T], sub: Iterable[T]) -> int:
     """
-    TODO: add description
+    Searches for the first occurrence of a subsequence in a sequence. Returns the index of the first
+    subsequence occurrence or -1 if the subsequence is not found.
 
         >>> ifind([1, 1, 1, 1, 2, 1, 1, 2, 3, 1, 1, 2, 1, 2, 3], (1, 2, 3))
         6
@@ -292,7 +360,9 @@ def ifind(values: Iterable[T], sub: Iterable[T]) -> int:
 
 def zip1(items: Iterable[T], wrap: bool = False) -> Iterable[tuple[T, T]]:
     """
-    TODO: add description
+    Returns sliding window of items, where each window contains exactly two items.
+
+    Shortcut for `zip(items, items[1:])`:
 
         >>> list(zip1([1, 2, 3, 4]))
         [(1, 2), (2, 3), (3, 4)]
@@ -300,6 +370,11 @@ def zip1(items: Iterable[T], wrap: bool = False) -> Iterable[tuple[T, T]]:
         [(1, 2), (2, 3), (3, 4), (4, 1)]
         >>> list(zip1([], wrap=True))
         []
+
+    Also appliable to generic iterables:
+
+        >>> list(zip1(x for x in range(12) if x % 3 == 1))
+        [(1, 4), (4, 7), (7, 10)]
     """
     first_item = None
     last_item = None
@@ -319,7 +394,7 @@ def zip1(items: Iterable[T], wrap: bool = False) -> Iterable[tuple[T, T]]:
 
 def diffs(numbers: Iterable[int], wrap: bool = False) -> Iterable[int]:
     """
-    TODO: add description
+    Returns differences between adjacent items in `numbers`.
 
         >>> list(diffs(x*x for x in range(6)))
         [1, 3, 5, 7, 9]
@@ -333,7 +408,7 @@ def diffs(numbers: Iterable[int], wrap: bool = False) -> Iterable[int]:
 
 def slidingw(items: Iterable[T], size: int, wrap: bool = False) -> Iterable[tuple[T, ...]]:
     """
-    TODO: add description
+    Returns sliding window of items, where each window contains exactly `size` items:
 
         >>> list(slidingw([1, 2, 3, 4], 2))
         [(1, 2), (2, 3), (3, 4)]
@@ -345,6 +420,8 @@ def slidingw(items: Iterable[T], size: int, wrap: bool = False) -> Iterable[tupl
         []
         >>> list(slidingw([], 1))
         []
+
+    When `wrap` is `True`, the window wraps around to the beginning when it reaches the end:
 
         >>> list(slidingw([1, 2, 3, 4], 2, wrap=True))
         [(1, 2), (2, 3), (3, 4), (4, 1)]
@@ -402,7 +479,7 @@ def chunks(
 
 def minmax(values: Iterable[T], key: Callable[[T], K] = None) -> tuple[T, T]:
     """
-    TODO: add description
+    Returns the minimum and maximum values in `values`.
 
         >>> minmax([1, 4, 8, 10, 4, -4, 15, -2])
         (-4, 15)
@@ -439,7 +516,7 @@ def minmax(values: Iterable[T], key: Callable[[T], K] = None) -> tuple[T, T]:
 
 def maxk(values: Iterable[T], key: Callable[[T], V]) -> tuple[T, V]:
     """
-    TODO: add description
+    Returns the maximum value and its key.
 
         >>> maxk(["dog", "cat", "monkey"], key=len)
         ('monkey', 6)
@@ -468,7 +545,7 @@ def maxk(values: Iterable[T], key: Callable[[T], V]) -> tuple[T, V]:
 
 def mink(values: Iterable[T], key: Callable[[T], V]) -> tuple[T, V]:
     """
-    TODO: add description
+    Returns the minimum value and its key.
 
         >>> mink(["dog", "zebra", "monkey"], key=len)
         ('dog', 3)
@@ -493,6 +570,40 @@ def mink(values: Iterable[T], key: Callable[[T], V]) -> tuple[T, V]:
         return some(min_v), some(min_k)
     else:
         raise ValueError("mink() arg is an empty sequence")
+
+
+def max_all(values: Iterable[T], key: Callable[[T], V] = None) -> list[T]:
+    """
+    TODO: add description
+
+        >>> max_all([1, 2, 3, 1, 2, 3, 1, 2, 3])
+        [3, 3, 3]
+        >>> max_all(["dog", "cat", "monkey", "donkey", "snake", "ant"], key=len)
+        ['monkey', 'donkey']
+        >>> max_all([1, 2, 3])
+        [3]
+        >>> max_all([1])
+        [1]
+        >>> max_all([])
+        Traceback (most recent call last):
+        ...
+        ValueError: max_all() arg is an empty sequence
+    """
+    max_k = None
+    max_vs = None
+
+    for value in values:
+        k = key(value) if key else value
+        if max_k is None or k > max_k:
+            max_k = k
+            max_vs = [value]
+        elif k == max_k:
+            max_vs.append(value)
+
+    if max_vs is not None:
+        return max_vs
+    else:
+        raise ValueError("max_all() arg is an empty sequence")
 
 
 def min_all(values: Iterable[T], key: Callable[[T], V] = None) -> list[T]:
@@ -529,40 +640,6 @@ def min_all(values: Iterable[T], key: Callable[[T], V] = None) -> list[T]:
         return min_vs
     else:
         raise ValueError("min_all() arg is an empty sequence")
-
-
-def max_all(values: Iterable[T], key: Callable[[T], V] = None) -> list[T]:
-    """
-    TODO: add description
-
-        >>> max_all([1, 2, 3, 1, 2, 3, 1, 2, 3])
-        [3, 3, 3]
-        >>> max_all(["dog", "cat", "monkey", "donkey", "snake", "ant"], key=len)
-        ['monkey', 'donkey']
-        >>> max_all([1, 2, 3])
-        [3]
-        >>> max_all([1])
-        [1]
-        >>> max_all([])
-        Traceback (most recent call last):
-        ...
-        ValueError: max_all() arg is an empty sequence
-    """
-    max_k = None
-    max_vs = None
-
-    for value in values:
-        k = key(value) if key else value
-        if max_k is None or k > max_k:
-            max_k = k
-            max_vs = [value]
-        elif k == max_k:
-            max_vs.append(value)
-
-    if max_vs is not None:
-        return max_vs
-    else:
-        raise ValueError("max_all() arg is an empty sequence")
 
 
 def maxi(values: Iterable[T], key: Callable[[T], V] = None) -> tuple[T, int]:
